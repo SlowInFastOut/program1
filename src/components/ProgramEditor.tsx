@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Cmd, CmdKind } from '../engine/types';
 import { CMD_META, MAX_BODY, MAX_COUNT, MAX_TOP_LEVEL, newCmd } from '../engine/commands';
 import * as sfx from '../audio/sound';
@@ -34,6 +34,21 @@ function locate(program: Cmd[], id: string | null): Loc | null {
  */
 export function ProgramEditor({ program, onChange, tools, activeId, repeatId, repeatIter, locked }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
+  const [lastAdded, setLastAdded] = useState<string | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // プログラムの わくの なかだけ スクロールして、いま うごいている めいれい／ついかした めいれい を みせる
+  const focusId = activeId ?? lastAdded;
+  useEffect(() => {
+    const box = listRef.current;
+    if (!box || !focusId) return;
+    const el = box.querySelector<HTMLElement>(`[data-cmd="${focusId}"]`);
+    if (!el) return;
+    const b = box.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    if (r.top < b.top + 4) box.scrollBy({ top: r.top - b.top - 8, behavior: 'smooth' });
+    else if (r.bottom > b.bottom - 4) box.scrollBy({ top: r.bottom - b.bottom + 8, behavior: 'smooth' });
+  }, [focusId, program]);
   const loc = locate(program, selected);
   const insideRepeat =
     loc && (loc.inner !== undefined || program[loc.top]?.kind === 'repeat') ? program[loc.top] : null;
@@ -59,6 +74,7 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
       return p;
     });
     sfx.click();
+    setLastAdded(c.id);
     setSelected(kind === 'repeat' || intoRepeat ? c.id : null);
   };
 
@@ -133,6 +149,7 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
     return (
       <div
         key={c.id}
+        data-cmd={c.id}
         className={`flex items-center gap-1 rounded-xl border-[3px] bg-white px-1 py-1 transition-colors ${
           isActive ? 'border-[#FFC531] bg-[#FFF6CF] ring-4 ring-[#FFE58A]' : isSel ? 'border-[#3E8EDE] ring-4 ring-[#B5D4F4]' : 'border-[#E5D3B3]'
         } ${inner ? 'ml-5' : ''}`}
@@ -170,9 +187,9 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
   };
 
   return (
-    <div className="flex h-full flex-col gap-2">
-      <div className="text-sm font-bold text-[#8A6A3A]">めいれい（タップで ついか）</div>
-      <div className="grid grid-cols-2 gap-2">
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div className="shrink-0 text-sm font-bold text-[#8A6A3A]">めいれい（タップで ついか）</div>
+      <div className="grid shrink-0 grid-cols-2 gap-2 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none lg:grid-flow-row lg:grid-cols-2">
         {tools.map((k) => {
           const m = CMD_META[k];
           return (
@@ -190,12 +207,12 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
         })}
       </div>
       {insideRepeat && !locked && (
-        <div className="rounded-lg bg-[#EFE6FB] px-2 py-1 text-sm font-bold text-[#6A3FA6]">
+        <div className="shrink-0 rounded-lg bg-[#EFE6FB] px-2 py-1 text-sm font-bold text-[#6A3FA6]">
           🔁 くりかえすの なかに はいるよ（もういちど タップで そとへ）
         </div>
       )}
 
-      <div className="mt-1 flex items-center justify-between gap-2">
+      <div className="mt-1 flex min-h-10 shrink-0 items-center justify-between gap-2">
         <span className="text-sm font-bold text-[#8A6A3A]">プログラム</span>
         {program.length > 0 && !locked && (
           <button
@@ -208,14 +225,14 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
           </button>
         )}
       </div>
-      <div className="flex min-h-[120px] flex-1 flex-col gap-1.5 overflow-y-auto pb-1">
+      <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto overscroll-contain rounded-xl bg-white/40 p-1">
         {program.length === 0 && (
           <div className="rounded-xl border-[3px] border-dashed border-wood-300 p-4 text-center text-base font-bold text-[#A08660]">
             うえの めいれいを タップしてね
           </div>
         )}
         {program.map((c) => (
-          <div key={c.id} className="flex flex-col gap-1">
+          <div key={c.id} className="flex shrink-0 flex-col gap-1">
             {row(c, false)}
             {c.kind === 'repeat' && (
               <div className="ml-3 flex flex-col gap-1 border-l-[5px] border-[#8E5BD0] pl-1">
@@ -231,7 +248,7 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
         ))}
       </div>
 
-      <div className={`flex gap-2 ${loc && !locked ? '' : 'pointer-events-none opacity-40'}`}>
+      <div className={`flex shrink-0 gap-2 ${loc && !locked ? '' : 'pointer-events-none opacity-40'}`}>
         <button className="btn-press flex h-12 flex-1 items-center justify-center gap-1 rounded-xl border-[3px] border-wood-300 bg-cream text-base font-bold text-[#6B4E2A]" onClick={() => move(-1)}>
           ⬆️ うえへ
         </button>

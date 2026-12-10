@@ -21,7 +21,7 @@ function Scene({ stage, st, hero, moveMs }: { stage: BridgeStage; st: BridgeStat
   const H = S * 6.2;
   const heroDef = heroSprite(hero);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" className="block max-h-[52vh]" role="img" aria-label="はしづくりの ばめん">
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" className="block max-h-full w-full lg:h-full" role="img" aria-label="はしづくりの ばめん">
       <rect width={W} height={groundY + S * 0.2} fill="#BFE6FF" />
       <g fill="#FFFFFF" opacity={0.9}>
         <rect x={S * 1.2} y={S * 0.6} width={S * 1.6} height={S * 0.4} />
@@ -176,25 +176,25 @@ export function BridgeQuest({ stage, shell }: { stage: BridgeStage; shell: ModeS
   };
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="flex h-[100dvh] flex-col overflow-hidden">
       {shell.topBar(
         <div className="flex flex-wrap items-center gap-2">
           <CountGauge label="もっている" value={st.blocks} cells={Math.min(20, Math.max(need, st.blocks))} color="#E9A23B" color10="#F4C76A" numColor="#C9741A" />
           <CountGauge label="ひつよう" value={need} cells={need} color="#8FC3EE" color10="#B9DBF6" numColor="#2C7BC0" />
         </div>,
       )}
-      <div className="flex items-center gap-2 px-3 pt-2">
+      <div className="flex shrink-0 items-center gap-2 px-3 pt-2">
         <span className="rounded-lg bg-[#3E8EDE] px-3 py-1 text-base font-bold text-white">はしづくり {stage.num}</span>
         <span className="text-lg font-bold text-[#5B3A1E]">{stage.title}</span>
       </div>
-      <div className="px-3 pt-1">
+      <div className="shrink-0 px-3 pt-1">
         <Navigator text={nav.text} mood={nav.mood} />
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-3 lg:flex-row">
-        <div className="flex min-w-0 flex-1 items-center overflow-hidden rounded-2xl border-4 border-wood-700 bg-[#BFE6FF]">
+      <div className="flex min-h-0 flex-1 flex-col gap-2 p-2 sm:p-3 lg:flex-row">
+        <div className="flex max-h-[36%] min-h-0 min-w-0 shrink-0 items-center lg:max-h-none lg:flex-1 lg:shrink overflow-hidden rounded-2xl border-4 border-wood-700 bg-[#BFE6FF]">
           <Scene stage={stage} st={st} hero={data.hero} moveMs={Math.min(380, stepMs * 0.7)} />
         </div>
-        <div className="rounded-2xl border-4 border-wood-700 bg-wood-100 p-2 lg:w-[360px]">
+        <div className="flex min-h-0 flex-1 flex-col rounded-2xl border-4 border-wood-700 bg-wood-100 p-2 lg:w-[360px] lg:flex-none">
           <ProgramEditor
             program={program}
             onChange={setProgram}
