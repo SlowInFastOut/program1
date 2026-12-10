@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { DINOS } from '../data/blocks';
+import { DINOS, STARTER_BLOCKS, UNLOCK_ORDER } from '../data/blocks';
 import { bridgeStages, houseStages } from '../data/stages';
 import { DINO_SPRITES, SpriteIcon, heroSprite } from '../components/sprites';
 import type { Hero } from '../store/progress';
@@ -100,7 +100,7 @@ export function Home({
           '#8E5BD0',
           '#6A3FA6',
           'じゆうクラフト',
-          <div className="mt-1 text-base">ブロック {2 + Math.min(n, 13)}しゅるい</div>,
+          <div className="mt-1 text-base">ブロック {STARTER_BLOCKS.length + Math.min(n, UNLOCK_ORDER.length)}しゅるい</div>,
           <svg viewBox="0 0 60 36" width="120" height="72" aria-hidden="true">
             <rect x="6" y="24" width="8" height="8" fill="#6CC24A" />
             <rect x="14" y="24" width="8" height="8" fill="#9B6B43" />

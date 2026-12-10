@@ -27,6 +27,9 @@ export const BLOCKS: Record<string, BlockDef> = {
   water: { id: 'water', name: 'みず', base: '#4FA8E8', light: '#8FD0FF', dark: '#2C7BC0', pattern: 'water' },
   sand: { id: 'sand', name: 'すな', base: '#EED9A0', light: '#F8EBC4', dark: '#C9B070', pattern: 'sand' },
   snow: { id: 'snow', name: 'ゆき', base: '#F4F8FF', light: '#FFFFFF', dark: '#B9C7DD', pattern: 'snow' },
+  cloud: { id: 'cloud', name: 'くも', base: '#FFFFFF', light: '#FFFFFF', dark: '#C9DDF0', pattern: 'snow' },
+  sakura: { id: 'sakura', name: 'さくら', base: '#F7B6CC', light: '#FCD9E5', dark: '#D97A9C', pattern: 'leaf' },
+  pumpkin: { id: 'pumpkin', name: 'かぼちゃ', base: '#F2922E', light: '#F8B565', dark: '#B8611A', pattern: 'wood' },
   diamond: { id: 'diamond', name: 'ダイヤ', base: '#7FE3E0', light: '#C9FFFD', dark: '#2FA6A2', pattern: 'diamond' },
   gold: { id: 'gold', name: 'きん', base: '#F5C431', light: '#FFE27A', dark: '#B8860B', pattern: 'gold' },
   rainbow: { id: 'rainbow', name: 'にじ', base: '#FF8FA3', light: '#FFFFFF', dark: '#9A6BD0', pattern: 'rainbow' },
@@ -37,8 +40,8 @@ export const BLOCKS: Record<string, BlockDef> = {
 /** さいしょから つかえる ブロック */
 export const STARTER_BLOCKS = ['dirt', 'stone'];
 
-/** クリアするごとに ふえる ブロック（13ステージぶん） */
-export const UNLOCK_ORDER = ['grass', 'leaf', 'brick', 'glass', 'door', 'flower', 'lamp', 'water', 'sand', 'snow', 'diamond', 'gold', 'rainbow'];
+/** クリアするごとに ふえる ブロック（16ステージぶん） */
+export const UNLOCK_ORDER = ['grass', 'leaf', 'brick', 'glass', 'door', 'flower', 'lamp', 'water', 'sand', 'snow', 'cloud', 'sakura', 'pumpkin', 'diamond', 'gold', 'rainbow'];
 
 // ---- きょうりゅう ----
 export type DinoId = 'trex' | 'tricera' | 'stego' | 'ptera' | 'brachio' | 'ankylo';
