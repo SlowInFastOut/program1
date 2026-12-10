@@ -44,9 +44,9 @@ export function TopBar({
   };
 
   return (
-    <header className="flex flex-wrap items-center gap-2 border-b-4 border-grass-600 bg-grass-400 px-2 py-2 sm:px-3">
+    <header className="flex items-center gap-2 border-b-4 border-grass-600 bg-grass-400 px-2 py-2 sm:px-3">
       <button
-        className="btn-press flex h-12 w-12 items-center justify-center rounded-xl border-[3px] border-wood-300 bg-white text-2xl"
+        className="btn-press flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-[3px] border-wood-300 bg-white text-2xl"
         onPointerDown={down}
         onPointerUp={up}
         onPointerLeave={cancel}
@@ -55,8 +55,8 @@ export function TopBar({
       >
         🏠
       </button>
-      {children}
-      <div className="ml-auto flex items-center gap-2">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{children}</div>
+      <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
         <button
           className="btn-press flex h-12 items-center gap-1 rounded-xl border-[3px] border-grass-600 bg-cream px-3 text-base font-bold text-[#3B2A14]"
           onClick={() => setSound(!sound)}

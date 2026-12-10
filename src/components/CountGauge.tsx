@@ -25,11 +25,9 @@ export function CountGauge({
         {Array.from({ length: n }, (_, i) => (
           <span
             key={i}
-            className="inline-block rounded-[3px] transition-colors duration-200"
+            className="inline-block h-4 w-[9px] rounded-[3px] transition-colors duration-200 xl:w-[11px]"
             style={{
-              width: 11,
-              height: 16,
-              marginLeft: i === 0 ? 0 : i % 10 === 0 ? 8 : i % 5 === 0 ? 5 : 1.5,
+              marginLeft: i === 0 ? 0 : i % 10 === 0 ? 7 : i % 5 === 0 ? 4 : 1.5,
               background: i < value ? (i >= 10 ? color10 : color) : '#FFFFFF',
               border: `1.5px solid ${i < value ? '#8A5A2B' : '#C9B28A'}`,
             }}

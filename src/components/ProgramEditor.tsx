@@ -193,34 +193,34 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
       <div
         key={c.id}
         data-cmd={c.id}
-        className={`flex items-center gap-1 rounded-xl border-[3px] bg-white px-1 py-1 transition-colors ${
+        className={`flex items-center gap-1 rounded-xl border-[3px] bg-white px-1 py-0.5 transition-colors ${
           isActive ? 'border-[#FFC531] bg-[#FFF6CF] ring-4 ring-[#FFE58A]' : isSel ? 'border-[#3E8EDE] ring-4 ring-[#B5D4F4]' : 'border-[#E5D3B3]'
         } ${inner ? 'ml-5' : ''}`}
       >
         <button
-          className="flex min-h-[44px] flex-1 items-center gap-2 rounded-lg px-1 text-left"
+          className="flex min-h-[40px] min-w-0 flex-1 items-center gap-1.5 rounded-lg px-1 text-left"
           onClick={() => toggle(c.id)}
           aria-pressed={isSel}
         >
           <span className="w-4 text-center text-sm text-[#E98A2E]" aria-hidden="true">
             {isActive ? '▶' : ''}
           </span>
-          <span className="h-8 w-2 rounded" style={{ background: m.color }} aria-hidden="true" />
+          <span className="h-7 w-2 shrink-0 rounded" style={{ background: m.color }} aria-hidden="true" />
           <span className="text-lg" aria-hidden="true">
             {m.icon}
           </span>
-          <span className="text-base font-bold text-[#3B2A14]">{m.label}</span>
+          <span className="truncate text-base font-bold text-[#3B2A14]">{m.label}</span>
           {c.kind === 'repeat' && c.id === repeatId && repeatIter ? (
             <span className="rounded-md bg-[#8E5BD0] px-2 text-sm font-bold text-white">{repeatIter}かいめ</span>
           ) : null}
         </button>
         {m.countable && (
           <div className="flex items-center gap-1">
-            <button className="btn-press h-11 w-11 rounded-lg border-2 border-wood-300 bg-cream text-2xl font-bold text-[#6B4E2A]" onClick={() => setCount(c.id, -1)} aria-label="へらす" disabled={locked}>
+            <button className="btn-press h-10 w-10 rounded-lg border-2 border-wood-300 bg-cream text-xl font-bold text-[#6B4E2A]" onClick={() => setCount(c.id, -1)} aria-label="へらす" disabled={locked}>
               −
             </button>
-            <span className="w-8 text-center text-2xl font-bold tabular-nums text-[#3B2A14]">{c.count}</span>
-            <button className="btn-press h-11 w-11 rounded-lg border-2 border-wood-300 bg-cream text-2xl font-bold text-[#6B4E2A]" onClick={() => setCount(c.id, 1)} aria-label="ふやす" disabled={locked}>
+            <span className="w-7 text-center text-xl font-bold tabular-nums text-[#3B2A14]">{c.count}</span>
+            <button className="btn-press h-10 w-10 rounded-lg border-2 border-wood-300 bg-cream text-xl font-bold text-[#6B4E2A]" onClick={() => setCount(c.id, 1)} aria-label="ふやす" disabled={locked}>
               ＋
             </button>
           </div>
@@ -238,8 +238,8 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
-      <div className="shrink-0 text-sm font-bold text-[#8A6A3A]">めいれい（タップで ついか）</div>
-      <div className="grid shrink-0 grid-cols-2 gap-2 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none lg:grid-flow-row lg:grid-cols-2">
+      <div className="shrink-0 text-xs font-bold text-[#8A6A3A]">めいれい（タップで ついか）</div>
+      <div className="grid shrink-0 grid-cols-3 gap-1.5 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none lg:grid-flow-row lg:grid-cols-3">
         {tools.map((k) => {
           const m = CMD_META[k];
           return (
@@ -247,20 +247,20 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
               key={k}
               onClick={() => add(k)}
               disabled={locked}
-              className="btn-press flex min-h-[52px] items-center justify-center gap-1 rounded-xl px-2 text-base font-bold text-white disabled:opacity-50"
-              style={{ background: m.color, borderBottom: `5px solid ${m.shade}` }}
+              className="btn-press flex min-h-[50px] flex-col items-center justify-center rounded-xl px-1 py-1 text-[13px] font-bold leading-tight text-white disabled:opacity-50"
+              style={{ background: m.color, borderBottom: `4px solid ${m.shade}` }}
             >
-              <span aria-hidden="true">{m.icon}</span>
-              {m.label}
+              <span className="text-lg leading-none" aria-hidden="true">{m.icon}</span>
+              <span className="whitespace-nowrap">{m.label}</span>
             </button>
           );
         })}
       </div>
       {insideRepeat && !locked && (
-        <div className="flex shrink-0 items-center gap-2 rounded-xl border-[3px] border-[#C7B3EA] bg-[#EFE6FB] px-2 py-1">
+        <div className="flex shrink-0 items-center gap-2 rounded-xl border-2 border-[#C7B3EA] bg-[#EFE6FB] px-2 py-0.5">
           <span className="flex-1 text-sm font-bold leading-snug text-[#6A3FA6]">🔁 いまは くりかえすの なかに いれているよ</span>
           <button
-            className="btn-press flex h-11 shrink-0 items-center gap-1 rounded-xl bg-[#8E5BD0] px-3 text-base font-bold text-white"
+            className="btn-press flex h-10 shrink-0 items-center gap-1 rounded-xl bg-[#8E5BD0] px-3 text-sm font-bold text-white"
             style={{ borderBottom: '4px solid #6A3FA6' }}
             onClick={() => exitRepeat(insideRepeat.id)}
           >
@@ -269,11 +269,11 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
         </div>
       )}
 
-      <div className="mt-1 flex min-h-10 shrink-0 items-center justify-between gap-2">
+      <div className="flex min-h-9 shrink-0 items-center justify-between gap-2">
         <span className="text-sm font-bold text-[#8A6A3A]">プログラム</span>
         {program.length > 0 && !locked && (
           <button
-            className={`btn-press flex h-10 items-center gap-1 rounded-xl border-[3px] px-3 text-sm font-bold ${
+            className={`btn-press flex h-9 items-center gap-1 rounded-xl border-2 px-3 text-sm font-bold ${
               confirmAll ? 'border-[#F2A83B] bg-[#FFF3DC] text-[#B8661A]' : 'border-wood-300 bg-cream text-[#6B4E2A]'
             }`}
             onClick={clearAll}
@@ -282,7 +282,7 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
           </button>
         )}
       </div>
-      <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto overscroll-contain rounded-xl bg-white/40 p-1">
+      <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain rounded-xl bg-white/40 p-1">
         {program.length === 0 && (
           <div className="rounded-xl border-[3px] border-dashed border-wood-300 p-4 text-center text-base font-bold text-[#A08660]">
             うえの めいれいを タップしてね
@@ -307,7 +307,7 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
                   </div>
                 )}
                 <button
-                  className="btn-press ml-5 flex min-h-[40px] items-center gap-1 rounded-lg bg-[#EFE6FB] px-2 text-left text-sm font-bold text-[#6A3FA6]"
+                  className="btn-press ml-5 flex min-h-[34px] items-center gap-1 rounded-lg bg-[#EFE6FB] px-2 text-left text-sm font-bold text-[#6A3FA6]"
                   onClick={() => exitRepeat(c.id)}
                   disabled={locked}
                 >
@@ -322,13 +322,13 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
       </div>
 
       <div className={`flex shrink-0 gap-2 ${loc && !locked ? '' : 'pointer-events-none opacity-40'}`}>
-        <button className="btn-press flex h-12 flex-1 items-center justify-center gap-1 rounded-xl border-[3px] border-wood-300 bg-cream text-base font-bold text-[#6B4E2A]" onClick={() => move(-1)}>
+        <button className="btn-press flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border-2 border-wood-300 bg-cream text-sm font-bold text-[#6B4E2A]" onClick={() => move(-1)}>
           ⬆️ うえへ
         </button>
-        <button className="btn-press flex h-12 flex-1 items-center justify-center gap-1 rounded-xl border-[3px] border-wood-300 bg-cream text-base font-bold text-[#6B4E2A]" onClick={() => move(1)}>
+        <button className="btn-press flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border-2 border-wood-300 bg-cream text-sm font-bold text-[#6B4E2A]" onClick={() => move(1)}>
           ⬇️ したへ
         </button>
-        <button className="btn-press flex h-12 flex-1 items-center justify-center gap-1 rounded-xl border-[3px] border-wood-300 bg-cream text-base font-bold text-[#6B4E2A]" onClick={remove}>
+        <button className="btn-press flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border-2 border-wood-300 bg-cream text-sm font-bold text-[#6B4E2A]" onClick={remove}>
           🗑️ けす
         </button>
       </div>

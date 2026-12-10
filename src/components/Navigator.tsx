@@ -30,10 +30,10 @@ export function Navigator({ text, mood }: { text: string; mood: NavMood }) {
   return (
     <div className="flex items-end gap-2">
       <div className={mood === 'clear' ? 'animate-hop' : ''}>
-        <SpriteIcon def={DINO_SPRITES.tricera} size={64} />
+        <SpriteIcon def={DINO_SPRITES.tricera} size={52} />
       </div>
       <div
-        className="relative flex flex-1 items-center gap-2 rounded-2xl border-[3px] px-3 py-2 animate-pop"
+        className="relative flex flex-1 items-center gap-2 rounded-2xl border-[3px] px-3 py-1.5 animate-pop"
         style={{ borderColor: st.border, background: st.bg, borderStyle: mood === 'hint' ? 'dashed' : 'solid' }}
         key={text}
       >

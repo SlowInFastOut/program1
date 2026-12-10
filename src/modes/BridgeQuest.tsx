@@ -5,6 +5,7 @@ import { useRunner } from '../components/useRunner';
 import { ProgramEditor } from '../components/ProgramEditor';
 import { Navigator, type NavMood } from '../components/Navigator';
 import { RunControls } from '../components/RunControls';
+import { StageLayout } from '../components/StageLayout';
 import { CountGauge } from '../components/CountGauge';
 import { Block } from '../components/Block';
 import { DINO_SPRITES, PixelSprite, heroSprite } from '../components/sprites';
@@ -176,26 +177,20 @@ export function BridgeQuest({ stage, shell }: { stage: BridgeStage; shell: ModeS
   };
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden">
-      {shell.topBar(
+    <StageLayout
+      topBar={shell.topBar(
         <div className="flex flex-wrap items-center gap-2">
           <CountGauge label="もっている" value={st.blocks} cells={Math.min(20, Math.max(need, st.blocks))} color="#E9A23B" color10="#F4C76A" numColor="#C9741A" />
           <CountGauge label="ひつよう" value={need} cells={need} color="#8FC3EE" color10="#B9DBF6" numColor="#2C7BC0" />
         </div>,
       )}
-      <div className="flex shrink-0 items-center gap-2 px-3 pt-2">
-        <span className="rounded-lg bg-[#3E8EDE] px-3 py-1 text-base font-bold text-white">はしづくり {stage.num}</span>
-        <span className="text-lg font-bold text-[#5B3A1E]">{stage.title}</span>
-      </div>
-      <div className="shrink-0 px-3 pt-1">
-        <Navigator text={nav.text} mood={nav.mood} />
-      </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-2 p-2 sm:p-3 lg:flex-row">
-        <div className="flex max-h-[36%] min-h-0 min-w-0 shrink-0 items-center lg:max-h-none lg:flex-1 lg:shrink overflow-hidden rounded-2xl border-4 border-wood-700 bg-[#BFE6FF]">
-          <Scene stage={stage} st={st} hero={data.hero} moveMs={Math.min(380, stepMs * 0.7)} />
-        </div>
-        <div className="flex min-h-0 flex-1 flex-col rounded-2xl border-4 border-wood-700 bg-wood-100 p-2 lg:w-[360px] lg:flex-none">
-          <ProgramEditor
+      badge={`はしづくり ${stage.num}`}
+      badgeColor="#3E8EDE"
+      title={stage.title}
+      navigator={<Navigator text={nav.text} mood={nav.mood} />}
+      scene={<Scene stage={stage} st={st} hero={data.hero} moveMs={Math.min(380, stepMs * 0.7)} />}
+      editor={
+        <ProgramEditor
             program={program}
             onChange={setProgram}
             tools={stage.tools}
@@ -204,9 +199,9 @@ export function BridgeQuest({ stage, shell }: { stage: BridgeStage; shell: ModeS
             repeatIter={runner.running ? runner.frame?.repeatIter : undefined}
             locked={runner.running}
           />
-        </div>
-      </div>
-      <RunControls
+      }
+      controls={
+        <RunControls
         running={runner.running}
         onRun={run}
         onStop={runner.stop}
@@ -216,6 +211,7 @@ export function BridgeQuest({ stage, shell }: { stage: BridgeStage; shell: ModeS
         }}
         onHint={() => setNav({ text: stage.hint, mood: 'hint' })}
       />
-    </div>
+      }
+    />
   );
 }
