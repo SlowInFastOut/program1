@@ -15,6 +15,21 @@ interface Props {
 
 type Loc = { top: number; inner?: number };
 
+/** つぎの めいれいが はいる ばしょ */
+type Ins = { repeatId: string; index: number } | { repeatId?: undefined; index: number };
+
+function insertionPoint(program: Cmd[], selected: string | null, afterId: string | null): Ins {
+  const l = locate(program, selected);
+  if (l) {
+    const top = program[l.top];
+    if (l.inner !== undefined) return { repeatId: top.id, index: l.inner + 1 };
+    if (top.kind === 'repeat') return { repeatId: top.id, index: (top.body ?? []).length };
+    return { index: l.top + 1 };
+  }
+  const a = afterId ? program.findIndex((c) => c.id === afterId) : -1;
+  return { index: a >= 0 ? a + 1 : program.length };
+}
+
 function locate(program: Cmd[], id: string | null): Loc | null {
   if (!id) return null;
   for (let i = 0; i < program.length; i++) {
@@ -35,6 +50,8 @@ function locate(program: Cmd[], id: string | null): Loc | null {
 export function ProgramEditor({ program, onChange, tools, activeId, repeatId, repeatIter, locked }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [lastAdded, setLastAdded] = useState<string | null>(null);
+  // なにも えらんで いないとき、この めいれいの うしろに いれる（null なら いちばん さいご）
+  const [afterId, setAfterId] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
   // プログラムの わくの なかだけ スクロールして、いま うごいている めいれい／ついかした めいれい を みせる
@@ -50,32 +67,52 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
     else if (r.bottom > b.bottom - 4) box.scrollBy({ top: r.bottom - b.bottom + 8, behavior: 'smooth' });
   }, [focusId, program]);
   const loc = locate(program, selected);
-  const insideRepeat =
-    loc && (loc.inner !== undefined || program[loc.top]?.kind === 'repeat') ? program[loc.top] : null;
+  const ins = insertionPoint(program, selected, afterId);
+  const insideRepeat = ins.repeatId ? program.find((c) => c.id === ins.repeatId) ?? null : null;
 
   const clone = (prog: Cmd[]): Cmd[] => prog.map((x) => ({ ...x, body: x.body ? [...x.body] : undefined }));
+
+  /** くりかえしの そとへ でる：つぎは その くりかえしの すぐ うしろに はいる */
+  const exitRepeat = (repeatId: string) => {
+    if (locked) return;
+    sfx.tap();
+    setSelected(null);
+    setAfterId(repeatId);
+  };
 
   const add = (kind: CmdKind) => {
     if (locked) return;
     const c = newCmd(kind);
+    // くりかえしの なかに くりかえしは いれられないので、そとの すぐ うしろに おく
     const intoRepeat = !!insideRepeat && kind !== 'repeat';
     if (intoRepeat ? (insideRepeat!.body ?? []).length >= MAX_BODY : program.length >= MAX_TOP_LEVEL) return;
     onChange((prev) => {
       const p = clone(prev);
-      const l = locate(p, selected);
-      if (intoRepeat && l) {
-        const body = p[l.top].body;
-        if (!body || body.length >= MAX_BODY) return prev;
-        body.splice(l.inner === undefined ? body.length : l.inner + 1, 0, c);
+      const at = insertionPoint(p, selected, afterId);
+      if (at.repeatId) {
+        const ri = p.findIndex((x) => x.id === at.repeatId);
+        if (intoRepeat) {
+          const body = p[ri].body;
+          if (!body || body.length >= MAX_BODY) return prev;
+          body.splice(at.index, 0, c);
+        } else {
+          if (p.length >= MAX_TOP_LEVEL) return prev;
+          p.splice(ri + 1, 0, c);
+        }
       } else {
         if (p.length >= MAX_TOP_LEVEL) return prev;
-        p.splice(l ? l.top + 1 : p.length, 0, c);
+        p.splice(at.index, 0, c);
       }
       return p;
     });
     sfx.click();
     setLastAdded(c.id);
-    setSelected(kind === 'repeat' || intoRepeat ? c.id : null);
+    if (kind === 'repeat' || intoRepeat) {
+      setSelected(c.id); // あたらしい くりかえし／その なかの めいれい → つぎも なかに はいる
+    } else {
+      setSelected(null);
+      setAfterId(c.id);
+    }
   };
 
   const setCount = (id: string, delta: number) => {
@@ -139,7 +176,13 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
   const toggle = (id: string) => {
     if (locked) return;
     sfx.tap();
-    setSelected((s) => (s === id ? null : id));
+    if (selected === id) {
+      const l = locate(program, id);
+      setSelected(null);
+      if (l) setAfterId(program[l.top].id);
+    } else {
+      setSelected(id);
+    }
   };
 
   const row = (c: Cmd, inner: boolean) => {
@@ -186,6 +229,13 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
     );
   };
 
+  // つぎの めいれいが はいる ばしょの しるし
+  const marker = locked ? null : (
+    <div className={`flex shrink-0 items-center gap-1 rounded-lg border-2 border-dashed border-[#F2A83B] bg-[#FFF6CF] px-2 py-1 text-sm font-bold text-[#B8661A] ${ins.repeatId ? 'ml-5' : ''}`}>
+      ⬇ つぎは ここに はいるよ
+    </div>
+  );
+
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div className="shrink-0 text-sm font-bold text-[#8A6A3A]">めいれい（タップで ついか）</div>
@@ -207,8 +257,15 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
         })}
       </div>
       {insideRepeat && !locked && (
-        <div className="shrink-0 rounded-lg bg-[#EFE6FB] px-2 py-1 text-sm font-bold text-[#6A3FA6]">
-          🔁 くりかえすの なかに はいるよ（もういちど タップで そとへ）
+        <div className="flex shrink-0 items-center gap-2 rounded-xl border-[3px] border-[#C7B3EA] bg-[#EFE6FB] px-2 py-1">
+          <span className="flex-1 text-sm font-bold leading-snug text-[#6A3FA6]">🔁 いまは くりかえすの なかに いれているよ</span>
+          <button
+            className="btn-press flex h-11 shrink-0 items-center gap-1 rounded-xl bg-[#8E5BD0] px-3 text-base font-bold text-white"
+            style={{ borderBottom: '4px solid #6A3FA6' }}
+            onClick={() => exitRepeat(insideRepeat.id)}
+          >
+            ⤴ そとに でる
+          </button>
         </div>
       )}
 
@@ -231,21 +288,37 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
             うえの めいれいを タップしてね
           </div>
         )}
-        {program.map((c) => (
+        {program.map((c, i) => (
           <div key={c.id} className="flex shrink-0 flex-col gap-1">
+            {!ins.repeatId && ins.index === i && marker}
             {row(c, false)}
             {c.kind === 'repeat' && (
-              <div className="ml-3 flex flex-col gap-1 border-l-[5px] border-[#8E5BD0] pl-1">
-                {(c.body ?? []).map((b) => row(b, true))}
-                {(c.body ?? []).length === 0 && (
-                  <div className="ml-5 rounded-lg border-2 border-dashed border-[#C7B3EA] px-2 py-2 text-sm font-bold text-[#8E5BD0]">
-                    ここに いれる めいれいを タップ
+              <div className="ml-3 flex flex-col gap-1 rounded-bl-xl border-b-[5px] border-l-[5px] border-[#8E5BD0] pb-1 pl-1">
+                {(c.body ?? []).map((b, k) => (
+                  <div key={b.id} className="flex flex-col gap-1">
+                    {ins.repeatId === c.id && ins.index === k && marker}
+                    {row(b, true)}
+                  </div>
+                ))}
+                {ins.repeatId === c.id && ins.index === (c.body ?? []).length && marker}
+                {(c.body ?? []).length === 0 && ins.repeatId !== c.id && (
+                  <div className="ml-5 rounded-lg border-2 border-dashed border-[#C7B3EA] px-2 py-1 text-sm font-bold text-[#8E5BD0]">
+                    からっぽ（「くりかえす」を タップすると いれられるよ）
                   </div>
                 )}
+                <button
+                  className="btn-press ml-5 flex min-h-[40px] items-center gap-1 rounded-lg bg-[#EFE6FB] px-2 text-left text-sm font-bold text-[#6A3FA6]"
+                  onClick={() => exitRepeat(c.id)}
+                  disabled={locked}
+                >
+                  🔁 ここまで {c.count}かい くりかえす
+                  {ins.repeatId === c.id && !locked && <span className="ml-auto shrink-0 text-xs">そとへ ⤵</span>}
+                </button>
               </div>
             )}
           </div>
         ))}
+        {!ins.repeatId && ins.index >= program.length && program.length > 0 && marker}
       </div>
 
       <div className={`flex shrink-0 gap-2 ${loc && !locked ? '' : 'pointer-events-none opacity-40'}`}>
