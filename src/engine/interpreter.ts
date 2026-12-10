@@ -14,7 +14,8 @@ export const MAX_ATOMS = 400;
 export function flatten(program: Cmd[]): Atom[] {
   const out: Atom[] = [];
   const pushCmd = (c: Cmd, repeatId?: string, repeatIter?: number) => {
-    const n = c.kind === 'place' ? 1 : c.count;
+    // 「おく」めいれいは 1かいに 1こ。かずを ふやすときは 「くりかえす」を つかう
+    const n = c.kind === 'place' || c.kind === 'bridge' ? 1 : c.count;
     for (let i = 1; i <= n && out.length < MAX_ATOMS; i++) {
       out.push({ kind: c.kind, cmdId: c.id, step: i, repeatId, repeatIter });
     }

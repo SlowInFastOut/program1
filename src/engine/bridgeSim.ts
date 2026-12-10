@@ -82,7 +82,8 @@ export function simulateBridge(stage: BridgeStage, program: Cmd[]): { frames: Fr
       s = clone();
       s.pos = next;
       s.facing = 'right';
-      s.bubble = String(a.step);
+      // はしの うえでは 「なんマスめの はしか」、じめんでは 「なんぽ すすんだか」
+      s.bubble = String(t.type === 'river' ? riverIndex(stage, next) : a.step);
       frames.push({ state: s, ...meta, sound: 'step' });
       if (t.type === 'chest') {
         const d = s.blocks - leftover;
@@ -118,7 +119,12 @@ export function simulateBridge(stage: BridgeStage, program: Cmd[]): { frames: Fr
       s.bubble = String(a.step);
       frames.push({ state: s, ...meta, sound: 'dig', note: noteFor(a.step) });
     } else if (a.kind === 'bridge') {
-      if (next >= stage.tiles.length || stage.tiles[next].type !== 'river' || s.built[next]) {
+      // はしは めのまえの かわに 1こ おくだけ。のるには 「すすむ」を つかう（けんちくの「おく」と おなじ）
+      if (next < stage.tiles.length && stage.tiles[next].type === 'river' && s.built[next]) {
+        outcome = { kind: 'hint', message: 'まえには もう はしが あるよ。「すすむ」で のってみよう' };
+        break;
+      }
+      if (next >= stage.tiles.length || stage.tiles[next].type !== 'river') {
         outcome = { kind: 'hint', message: 'まえは かわじゃ ないよ。「すすむ」を つかおう' };
         break;
       }
@@ -129,7 +135,6 @@ export function simulateBridge(stage: BridgeStage, program: Cmd[]): { frames: Fr
       s = clone();
       s.blocks -= 1;
       s.built[next] = true;
-      s.pos = next;
       s.facing = 'right';
       s.bubble = String(riverIndex(stage, next));
       frames.push({ state: s, ...meta, sound: 'place', note: noteFor(riverIndex(stage, next)) });
