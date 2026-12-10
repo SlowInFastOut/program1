@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #fff8e7;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* おしたときに カチッと しずむ */
+.btn-press {
+  transition: transform 80ms ease-out, filter 80ms ease-out;
+}
+.btn-press:active:not(:disabled) {
+  transform: translateY(3px);
+  filter: brightness(0.96);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.animate-pop {
+  animation: pop 260ms ease-out both;
+}
+
+/* ブロックが うえから ストンと はまる */
+@keyframes drop {
+  0% {
+    transform: translateY(-14px);
+    opacity: 0.2;
+  }
+  70% {
+    transform: translateY(1px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+.animate-drop {
+  animation: drop 220ms ease-out both;
+}
+
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.animate-hop {
+  animation: hop 900ms ease-in-out 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pop,
+  .animate-drop,
+  .animate-hop {
+    animation: none;
+  }
+}

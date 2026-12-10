@@ -1,0 +1,7 @@
+node_modules
+dist
+.DS_Store
+*.local
+
+# この Mac 専用の開発設定
+.claude/
