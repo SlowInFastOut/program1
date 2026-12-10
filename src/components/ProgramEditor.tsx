@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Cmd, CmdKind } from '../engine/types';
 import { CMD_META, MAX_BODY, MAX_COUNT, MAX_TOP_LEVEL, newCmd } from '../engine/commands';
 import * as sfx from '../audio/sound';
@@ -100,6 +100,26 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
     setSelected(null);
   };
 
+  // ぜんぶ けす：まちがって けさないように 2かい タップで けす（3びょうで もとに もどる）
+  const [confirmAll, setConfirmAll] = useState(false);
+  useEffect(() => {
+    if (!confirmAll) return;
+    const t = window.setTimeout(() => setConfirmAll(false), 3000);
+    return () => window.clearTimeout(t);
+  }, [confirmAll]);
+  const clearAll = () => {
+    if (locked || program.length === 0) return;
+    if (!confirmAll) {
+      sfx.tap();
+      setConfirmAll(true);
+      return;
+    }
+    sfx.tap();
+    onChange(() => []);
+    setSelected(null);
+    setConfirmAll(false);
+  };
+
   const toggle = (id: string) => {
     if (locked) return;
     sfx.tap();
@@ -175,7 +195,19 @@ export function ProgramEditor({ program, onChange, tools, activeId, repeatId, re
         </div>
       )}
 
-      <div className="mt-1 text-sm font-bold text-[#8A6A3A]">プログラム</div>
+      <div className="mt-1 flex items-center justify-between gap-2">
+        <span className="text-sm font-bold text-[#8A6A3A]">プログラム</span>
+        {program.length > 0 && !locked && (
+          <button
+            className={`btn-press flex h-10 items-center gap-1 rounded-xl border-[3px] px-3 text-sm font-bold ${
+              confirmAll ? 'border-[#F2A83B] bg-[#FFF3DC] text-[#B8661A]' : 'border-wood-300 bg-cream text-[#6B4E2A]'
+            }`}
+            onClick={clearAll}
+          >
+            🧹 {confirmAll ? 'ほんとうに ぜんぶ けす？' : 'ぜんぶ けす'}
+          </button>
+        )}
+      </div>
       <div className="flex min-h-[120px] flex-1 flex-col gap-1.5 overflow-y-auto pb-1">
         {program.length === 0 && (
           <div className="rounded-xl border-[3px] border-dashed border-wood-300 p-4 text-center text-base font-bold text-[#A08660]">
