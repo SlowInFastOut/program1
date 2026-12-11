@@ -50,6 +50,15 @@ function load(): SaveData {
 export function useSave() {
   const [data, setData] = useState<SaveData>(load);
 
+  // ブラウザに「この アプリの ほぞんデータは けさないで」と たのむ（たいおう している ブラウザだけ）
+  useEffect(() => {
+    try {
+      void navigator.storage?.persist?.();
+    } catch {
+      /* たいおう していなくても あそびは つづける */
+    }
+  }, []);
+
   useEffect(() => {
     try {
       localStorage.setItem(KEY, JSON.stringify(data));
